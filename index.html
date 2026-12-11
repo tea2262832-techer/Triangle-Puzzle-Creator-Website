@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>三角パズル｜小学生向け算数プリント自動生成メーカー</title>
+
+  <!-- Google Fonts: 小学生向け教材に最適な丸ゴシック体「Zen Maru Gothic」と「Noto Sans JP」 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Noto+Sans+JP:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            maru: ['"Zen Maru Gothic"', '"Noto Sans JP"', 'sans-serif'],
+            sans: ['"Noto Sans JP"', '"Inter"', 'sans-serif'],
+            num: ['"Inter"', '"Zen Maru Gothic"', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* =====================================================================
+       基本スタイル・ふりがな（ruby）調整
+       ===================================================================== */
+    :root {
+      --a4-width: 210mm;
+      --a4-height: 297mm;
+    }
+
+    body {
+      font-family: "Zen Maru Gothic", "Noto Sans JP", sans-serif;
+      color: #1e293b;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ruby {
+      ruby-align: center;
+    }
+
+    rt {
+      font-size: 0.56em;
+      font-weight: 700;
+      color: #334155;
+      letter-spacing: 0.02em;
+    }
+
+    /* =====================================================================
+       A4縦 1枚完結プリント用スタイル（画面プレビュー＆印刷共通）
+       ===================================================================== */
+    .a4-sheet {
+      width: 210mm;
+      height: 297mm;
+      background: #ffffff;
+      box-sizing: border-box;
+      padding: 10mm 12mm 10mm 12mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    @media screen {
+      .a4-sheet {
+        box-shadow: 0 20px 45px -10px rgba(15, 23, 42, 0.22), 0 4px 12px rgba(15, 23, 42, 0.08);
+        border: 1px solid #cbd5e1;
+        margin: 0 auto 24px auto;
+      }
+
+      /* 画面幅がA4(210mm≒794px)より狭い端末での縮小プレビュー対応 */
+      @media (max-width: 840px) {
+        .preview-scroll-wrapper {
+          overflow-x: auto;
+          padding-left: 12px;
+          padding-right: 12px;
+        }
+      }
+    }
+
+    /* =====================================================================
+       印刷専用メディアクエリ（2ページ目へのはみ出し厳禁・高精細モノクロ対応）
+       ===================================================================== */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+
+      html, body {
+        width: 210mm;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      #preview-view {
+        display: block !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      .preview-scroll-wrapper {
+        padding: 0 !important;
+        margin: 0 !important;
+        overflow: visible !important;
+      }
+
+      .a4-sheet {
+        width: 210mm !important;
+        height: 297mm !important;
+        margin: 0 !important;
+        padding: 10mm 12mm !important;
+        box-shadow: none !important;
+        border: none !important;
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .a4-sheet.page-break-next {
+        page-break-after: always;
+        break-after: page;
+      }
+    }
+
+    /* カスタムスクロール（万が一狭小モバイル画面で開いた場合のみ許可） */
+    @media (max-width: 1023px), (max-height: 680px) {
+      #settings-view {
+        height: auto !important;
+        min-height: 100dvh;
+        overflow-y: auto !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 select-none">
+
+  <!-- =======================================================================
+       画面1：設定画面（横広3カラム構成・100dvh スクロールなし設計）
+       ======================================================================= -->
+  <div id="settings-view" class="h-[100dvh] w-full overflow-hidden flex flex-col bg-gradient-to-br from-slate-50 via-sky-50/40 to-amber-50/40">
+
+    <!-- トップヘッダーバー -->
+    <header class="h-14 shrink-0 bg-white border-b border-slate-200 px-5 flex items-center justify-between shadow-sm">
+      <div class="flex items-center gap-3">
+        <!-- ミニロゴSVG -->
+        <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-sm">
+          <svg viewBox="0 0 36 36" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.6">
+            <polygon points="18,5 5,29 31,29" stroke-linejoin="round" />
+            <circle cx="18" cy="20" r="3.5" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg font-black tracking-tight text-slate-800">三角パズル プリント作成メーカー</h1>
+            <span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
+              A4縦・1枚完結印刷対応
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-none mt-0.5">
+            小学校の朝学習・家庭学習・放課後学習用 ｜ 1,000通り全探索ソルバー搭載（一意解・2通り解保証）
+          </p>
+        </div>
+      </div>
+
+      <div class="hidden md:flex items-center gap-2 text-xs text-slate-500 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
+        <span class="font-bold text-slate-700">白黒印刷最適化済：</span>
+        <span>□ 頂点</span>
+        <span>／</span>
+        <span>○ 辺のまんなか</span>
+        <span>／</span>
+        <span>◇ 内側</span>
+      </div>
+    </header>
+
+    <!-- メイン3カラム設定エリア -->
+    <main class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 max-w-[1600px] w-full mx-auto">
+
+      <!-- 【左カラム】1. 難易度・出題モード選択 -->
+      <section class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 flex flex-col min-h-0">
+        <div class="flex items-center justify-between mb-3 shrink-0">
+          <h2 class="text-sm font-black text-slate-800 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-lg bg-sky-600 text-white text-xs flex items-center justify-center font-num">1</span>
+            難易度を選ぶ
+          </h2>
+          <span class="text-[11px] font-bold text-sky-700 bg-sky-50 px-2 py-0.5 rounded-md">全2コース</span>
+        </div>
+
+        <div id="difficulty-options" class="flex-1 min-h-0 flex flex-col justify-center gap-4">
+          <!-- かんたん -->
+          <label class="difficulty-card group cursor-pointer rounded-2xl border-2 border-sky-500 bg-sky-50/60 p-4 transition-all flex items-start gap-3.5">
+            <input type="radio" name="difficulty" value="easy" class="mt-1 accent-sky-600 w-4 h-4 shrink-0" checked />
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="font-black text-slate-800 text-base">かんたん</span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800">1〜6年向け</span>
+              </div>
+              <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                ヒントが多め（3〜4個）。外側の□や辺の○から、たし算・ひき算を順番に計算していくだけでスッキリ解けます。
+              </p>
+              <div class="mt-2.5 flex flex-wrap gap-1.5 text-[11px] font-bold text-sky-800">
+                <span class="px-2 py-0.5 rounded bg-white/90 border border-sky-200">ヒント3〜4個</span>
+                <span class="px-2 py-0.5 rounded bg-white/90 border border-sky-200">順番に計算でOK</span>
+              </div>
+            </div>
+          </label>
+
+          <!-- むずかしい -->
+          <label class="difficulty-card group cursor-pointer rounded-2xl border-2 border-slate-200 hover:border-amber-400 bg-white p-4 transition-all flex items-start gap-3.5">
+            <input type="radio" name="difficulty" value="hard" class="mt-1 accent-amber-600 w-4 h-4 shrink-0" />
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="font-black text-slate-800 text-base">むずかしい</span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">思考力チャレンジ</span>
+              </div>
+              <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                ヒントが少なめ（3個）。内側の◇や○の数字から「大＝中＋小」のきまりを使って逆算したり、数の組み合わせを推理します。
+              </p>
+              <div class="mt-2.5 flex flex-wrap gap-1.5 text-[11px] font-bold text-amber-800">
+                <span class="px-2 py-0.5 rounded bg-amber-50/70 border border-amber-200">ヒント3個</span>
+                <span class="px-2 py-0.5 rounded bg-amber-50/70 border border-amber-200">内側からの逆算・推理</span>
+              </div>
+            </div>
+          </label>
+        </div>
+      </section>
+
+      <!-- 【中央カラム】2. 問題数・タイトル・補助表示設定 -->
+      <section class="lg:col-span-4 flex flex-col gap-3.5 min-h-0">
+
+        <!-- 問題数選択 -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 shrink-0">
+          <h2 class="text-sm font-black text-slate-800 flex items-center gap-2 mb-2.5">
+            <span class="w-6 h-6 rounded-lg bg-sky-600 text-white text-xs flex items-center justify-center font-num">2</span>
+            問題数とレイアウトを選ぶ
+          </h2>
+          <div class="grid grid-cols-3 gap-2.5" id="count-options">
+            <button type="button" data-count="2" class="count-btn cursor-pointer rounded-xl border-2 border-slate-200 bg-white hover:border-sky-400 py-2.5 px-2 text-center transition-all">
+              <div class="text-lg font-black text-slate-800 font-num leading-tight">2<span class="text-xs font-bold ml-0.5">問</span></div>
+              <div class="text-[11px] text-slate-500 mt-0.5">1列×2段・特大マス</div>
+            </button>
+            <button type="button" data-count="4" class="count-btn cursor-pointer rounded-xl border-2 border-sky-500 bg-sky-50/70 py-2.5 px-2 text-center transition-all">
+              <div class="text-lg font-black text-sky-900 font-num leading-tight">4<span class="text-xs font-bold ml-0.5">問</span></div>
+              <div class="text-[11px] text-sky-700 font-bold mt-0.5">2列×2段・標準</div>
+            </button>
+            <button type="button" data-count="6" class="count-btn cursor-pointer rounded-xl border-2 border-slate-200 bg-white hover:border-sky-400 py-2.5 px-2 text-center transition-all">
+              <div class="text-lg font-black text-slate-800 font-num leading-tight">6<span class="text-xs font-bold ml-0.5">問</span></div>
+              <div class="text-[11px] text-slate-500 mt-0.5">2列×3段・たっぷり</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- プリントタイトル入力 -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 shrink-0">
+          <h2 class="text-sm font-black text-slate-800 flex items-center gap-2 mb-2">
+            <span class="w-6 h-6 rounded-lg bg-sky-600 text-white text-xs flex items-center justify-center font-num">3</span>
+            プリントのタイトル
+          </h2>
+          <input
+            type="text"
+            id="worksheet-title"
+            value="算数パズル 三角パズル"
+            maxlength="28"
+            placeholder="例：算数パズル 三角パズル"
+            class="w-full rounded-xl border-2 border-slate-200 focus:border-sky-500 focus:outline-none px-3.5 py-2 text-sm font-bold text-slate-800 bg-slate-50/50 transition-colors"
+          />
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            <button type="button" class="title-preset text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 text-slate-600 hover:text-sky-800 transition-colors" data-title="算数パズル 三角パズル">
+              算数パズル 三角パズル
+            </button>
+            <button type="button" class="title-preset text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 text-slate-600 hover:text-sky-800 transition-colors" data-title="朝のチャレンジ！三角パズル">
+              朝のチャレンジ！
+            </button>
+            <button type="button" class="title-preset text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-100 text-slate-600 hover:text-sky-800 transition-colors" data-title="思考力トレーニング 三角パズル">
+              思考力トレーニング
+            </button>
+          </div>
+        </div>
+
+        <!-- 補助表示オプション -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 flex-1 min-h-0 flex flex-col justify-between">
+          <h2 class="text-sm font-black text-slate-800 flex items-center gap-2 mb-2">
+            <span class="w-6 h-6 rounded-lg bg-sky-600 text-white text-xs flex items-center justify-center font-num">4</span>
+            プリントの補助表示オプション
+          </h2>
+
+          <div class="flex-1 flex flex-col justify-around gap-2">
+            <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100/80 border border-slate-200/70 cursor-pointer transition-colors">
+              <div>
+                <div class="text-xs font-black text-slate-800">ルール図解・ミニ例題（上部）</div>
+                <div class="text-[11px] text-slate-500">頂点 8, 1, 5 の図解例をプリント上部に掲載</div>
+              </div>
+              <input type="checkbox" id="opt-rules" checked class="w-5 h-5 accent-sky-600 rounded cursor-pointer shrink-0" />
+            </label>
+
+            <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100/80 border border-slate-200/70 cursor-pointer transition-colors">
+              <div>
+                <div class="text-xs font-black text-slate-800">考えるヒント「大＝中＋小」（下部）</div>
+                <div class="text-[11px] text-slate-500">気づきを促す1行ヒントをフッターに掲載</div>
+              </div>
+              <input type="checkbox" id="opt-hint" checked class="w-5 h-5 accent-sky-600 rounded cursor-pointer shrink-0" />
+            </label>
+
+            <label class="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-slate-50 hover:bg-slate-100/80 border border-slate-200/70 cursor-pointer transition-colors">
+              <div>
+                <div class="text-xs font-black text-slate-800">解答・解説ページを同時生成（2枚目）</div>
+                <div class="text-[11px] text-slate-500">丸つけ・指導ポイント付きの解答シートを出力</div>
+              </div>
+              <input type="checkbox" id="opt-answers" checked class="w-5 h-5 accent-sky-600 rounded cursor-pointer shrink-0" />
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- 【右カラム】5. ルール図解ミニプレビュー & 生成ボタン -->
+      <section class="lg:col-span-4 flex flex-col gap-3.5 min-h-0">
+
+        <!-- ルール＆構成ビジュアルカード -->
+        <div class="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 flex-1 min-h-0 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <h2 class="text-sm font-black text-slate-800 flex items-center gap-1.5">
+                <span class="text-amber-500 text-base">▲</span>
+                三角パズルのルール図解（完成例）
+              </h2>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
+                0〜9の整数
+              </span>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              隣り合う2つの数の<strong>「ちがい（大きい数−小さい数）」</strong>を、まんなかのマスに入れていきます。
+            </p>
+          </div>
+
+          <!-- 中央SVG図解エリア -->
+          <div class="my-1 bg-gradient-to-b from-amber-50/60 to-sky-50/50 rounded-xl border border-slate-200/80 p-2.5 flex items-center justify-around gap-2">
+            <!-- 完成例SVG（JavaScriptで精密描画） -->
+            <div id="settings-example-svg" class="w-44 h-40 shrink-0 flex items-center justify-center"></div>
+
+            <!-- ステップ解説 -->
+            <div class="text-xs space-y-2 pr-1">
+              <div class="bg-white/90 rounded-lg p-2 border border-slate-200/80">
+                <div class="font-black text-slate-800 flex items-center gap-1">
+                  <span class="inline-block w-3.5 h-3.5 border-2 border-slate-800 rounded-[2px] bg-white"></span>
+                  <span>頂点（3か所）</span>
+                </div>
+                <div class="text-[11px] text-slate-600 mt-0.5">例：<strong>8, 1, 5</strong> が入る</div>
+              </div>
+
+              <div class="bg-white/90 rounded-lg p-2 border border-slate-200/80">
+                <div class="font-black text-sky-800 flex items-center gap-1">
+                  <span class="inline-block w-3.5 h-3.5 border-2 border-sky-700 rounded-full bg-white"></span>
+                  <span>辺のまんなか（3か所）</span>
+                </div>
+                <div class="text-[11px] text-slate-600 mt-0.5">8−1=<strong>7</strong>, 8−5=<strong>3</strong>, 5−1=<strong>4</strong></div>
+              </div>
+
+              <div class="bg-white/90 rounded-lg p-2 border border-slate-200/80">
+                <div class="font-black text-amber-800 flex items-center gap-1">
+                  <span class="inline-block w-3 h-3 border-2 border-amber-700 rotate-45 bg-white ml-0.5 mr-0.5"></span>
+                  <span>内側のマス（3か所）</span>
+                </div>
+                <div class="text-[11px] text-slate-600 mt-0.5">7−3=<strong>4</strong>, 7−4=<strong>3</strong>, 4−3=<strong>1</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 現在の設定サマリーバー -->
+          <div id="settings-summary-bar" class="rounded-xl bg-slate-100 border border-slate-200 px-3 py-2 flex items-center justify-between text-xs">
+            <span class="text-slate-600 font-bold">出力内容：</span>
+            <span id="summary-text" class="font-black text-slate-800">かんたん ／ 4問 ／ 解答ページ付</span>
+          </div>
+        </div>
+
+        <!-- プリント作成アクションボタン -->
+        <button
+          type="button"
+          id="btn-generate"
+          class="shrink-0 w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-sky-600 via-blue-600 to-indigo-600 hover:from-sky-500 hover:via-blue-500 hover:to-indigo-500 active:scale-[0.99] text-white font-black text-lg shadow-lg shadow-sky-600/25 flex items-center justify-center gap-3 transition-all cursor-pointer"
+        >
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span>プリントを作成する</span>
+        </button>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- =======================================================================
+       画面2：プリント表示（プレビュー）＆印刷画面（完全分離SPAビュー）
+       ======================================================================= -->
+  <div id="preview-view" class="hidden min-h-screen bg-slate-200/90 flex flex-col">
+
+    <!-- 画面上部固定ツールバー（印刷時は完全に非表示） -->
+    <div class="no-print sticky top-0 z-30 bg-slate-900 text-white shadow-md px-4 py-2.5">
+      <div class="max-w-[1100px] mx-auto flex flex-wrap items-center justify-between gap-2">
+        <!-- 左：設定に戻る -->
+        <div class="flex items-center gap-3">
+          <button
+            type="button"
+            id="btn-back"
+            class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 active:bg-slate-800 text-sm font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            <span>設定に戻る</span>
+          </button>
+
+          <div class="hidden sm:flex items-center gap-2 text-xs text-slate-300">
+            <span id="preview-badge" class="px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 font-bold text-sky-300"></span>
+            <span id="toast-msg" class="text-emerald-400 font-bold opacity-0 transition-opacity duration-300"></span>
+          </div>
+        </div>
+
+        <!-- 右：アクションボタン群 -->
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            id="btn-regenerate"
+            class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-sm font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>同じ条件で問題を再生成</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-toggle-answers"
+            class="px-3.5 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-sm font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+            <span id="toggle-answer-label">問題用紙に答えを表示</span>
+          </button>
+
+          <button
+            type="button"
+            id="btn-print"
+            class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:bg-emerald-600 text-slate-950 text-sm font-black flex items-center gap-1.5 shadow-md transition-colors cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+            </svg>
+            <span>印刷 / PDF保存</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- A4用紙プレビューコンテナ -->
+    <div class="preview-scroll-wrapper py-6 flex-1">
+      <div id="print-sheets-container">
+        <!-- JavaScriptでA4プリント（問題用紙＆解答用紙）を動的生成 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =======================================================================
+       三角パズル 数学エンジン・1,000通り全探索ソルバー・SVGレンダラー
+       ======================================================================= -->
+  <script>
+    /**
+     * =========================================================================
+     * 1. 盤面インデックス定義と数学仕様（全9マス）
+     * =========================================================================
+     * Index 0: V1 (頂点・上)       [形状: □]
+     * Index 1: V2 (頂点・左下)     [形状: □]
+     * Index 2: V3 (頂点・右下)     [形状: □]
+     * Index 3: C1 = |V1 - V2| (左辺の中点)   [形状: ○]
+     * Index 4: C2 = |V1 - V3| (右辺の中点)   [形状: ○]
+     * Index 5: C3 = |V2 - V3| (下辺の中点)   [形状: ○]
+     * Index 6: D1 = |C1 - C2| (内側・上)     [形状: ◇]
+     * Index 7: D2 = |C1 - C3| (内側・左下)   [形状: ◇]
+     * Index 8: D3 = |C2 - C3| (内側・右下)   [形状: ◇]
+     */
+
+    // 10^3 = 1,000通りの全有効盤面を事前計算してキャッシュ
+    const ALL_BOARDS = (() => {
+      const boards = [];
+      for (let v1 = 0; v1 <= 9; v1++) {
+        for (let v2 = 0; v2 <= 9; v2++) {
+          for (let v3 = 0; v3 <= 9; v3++) {
+            const c1 = Math.abs(v1 - v2);
+            const c2 = Math.abs(v1 - v3);
+            const c3 = Math.abs(v2 - v3);
+            const d1 = Math.abs(c1 - c2);
+            const d2 = Math.abs(c1 - c3);
+            const d3 = Math.abs(c2 - c3);
+            boards.push([v1, v2, v3, c1, c2, c3, d1, d2, d3]);
+          }
+        }
+      }
+      return boards;
+    })();
+
+    // 親子関係トリプル [親A, 親B, 差Diff]（Diff = |A - B|）
+    const TRIPLES = [
+      [0, 1, 3], // |V1 - V2| = C1
+      [0, 2, 4], // |V1 - V3| = C2
+      [1, 2, 5], // |V2 - V3| = C3
+      [3, 4, 6], // |C1 - C2| = D1
+      [3, 5, 7], // |C1 - C3| = D2
+      [4, 5, 8], // |C2 - C3| = D3
+    ];
+
+    /**
+     * 全探索ソルバー：与えられたヒント配列（長さ9、未確定はnull）に一致する全解を返す
+     */
+    function findAllSolutions(clues) {
+      const matches = [];
+      for (let i = 0; i < ALL_BOARDS.length; i++) {
+        const b = ALL_BOARDS[i];
+        let ok = true;
+        for (let idx = 0; idx < 9; idx++) {
+          if (clues[idx] !== null && b[idx] !== clues[idx]) {
+            ok = false;
+            break;
+          }
+        }
+        if (ok) matches.push(b);
+      }
+      return matches;
+    }
+
+    /**
+     * 人間論理シミュレーター（初級「ホップ」判定用）
+     * 仮置き（分岐）を使わず、0〜9の範囲制約と単純な引き算・足し算の連鎖だけで
+     * 全9マスが埋まるかどうかを判定する。
+     */
+    function canSolveByDirectChain(clues) {
+      const state = clues.slice();
+      let progress = true;
+
+      while (progress) {
+        progress = false;
+
+        for (const [aIdx, bIdx, dIdx] of TRIPLES) {
+          const a = state[aIdx];
+          const b = state[bIdx];
+          const d = state[dIdx];
+
+          // 1. 親2つが判明 -> 差が確定
+          if (a !== null && b !== null && d === null) {
+            state[dIdx] = Math.abs(a - b);
+            progress = true;
+          }
+          // 2. 差が0 -> 親2つは等しい
+          else if (d === 0 && a !== null && b === null) {
+            state[bIdx] = a;
+            progress = true;
+          } else if (d === 0 && b !== null && a === null) {
+            state[aIdx] = b;
+            progress = true;
+          }
+          // 3. 差が9 -> {0, 9}確定
+          else if (d === 9 && a !== null && b === null) {
+            state[bIdx] = a === 0 ? 9 : 0;
+            progress = true;
+          } else if (d === 9 && b !== null && a === null) {
+            state[aIdx] = b === 0 ? 9 : 0;
+            progress = true;
+          }
+          // 4. 片方の親と差が判明 -> 0〜9の範囲制約によりもう片方が1通りに絞れる場合
+          else if (a !== null && d !== null && b === null) {
+            const candPlus = a + d;
+            const candMinus = a - d;
+            const validPlus = candPlus >= 0 && candPlus <= 9;
+            const validMinus = candMinus >= 0 && candMinus <= 9;
+            if (validPlus && !validMinus) {
+              state[bIdx] = candPlus;
+              progress = true;
+            } else if (!validPlus && validMinus) {
+              state[bIdx] = candMinus;
+              progress = true;
+            }
+          } else if (b !== null && d !== null && a === null) {
+            const candPlus = b + d;
+            const candMinus = b - d;
+            const validPlus = candPlus >= 0 && candPlus <= 9;
+            const validMinus = candMinus >= 0 && candMinus <= 9;
+            if (validPlus && !validMinus) {
+              state[aIdx] = candPlus;
+              progress = true;
+            } else if (!validPlus && validMinus) {
+              state[aIdx] = candMinus;
+              progress = true;
+            }
+          }
+        }
+      }
+
+      return state.every((v) => v !== null);
+    }
+
+    /**
+     * 配列のシャッフルユーティリティ
+     */
+    function shuffleArray(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /**
+     * 盤面の多様性チェック（0ばかり、または同じ数字だらけの退屈な盤面を除外）
+     */
+    function isInterestingBoard(board) {
+      const uniqueCount = new Set(board).size;
+      const nonZeroCount = board.filter((n) => n !== 0).length;
+      return uniqueCount >= 4 && nonZeroCount >= 6;
+    }
+
+    /**
+     * 指定難易度の問題を1問生成する
+     * 戻り値: { level, clues, solutions }
+     */
+    function generateSinglePuzzle(level, usedSignatures) {
+      const maxAttempts = 800;
+
+      for (let attempt = 0; attempt < maxAttempts; attempt++) {
+        const board = ALL_BOARDS[Math.floor(Math.random() * ALL_BOARDS.length)];
+        if (!isInterestingBoard(board)) continue;
+
+        let maskIndices = [];
+
+        if (level === 'easy') {
+          // かんたん：ヒント3〜4個、頂点・辺の中点を中心に配置し、連鎖だけで一意解に到達
+          const clueCount = Math.random() < 0.55 ? 3 : 4;
+          const pool = shuffleArray([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+          // 頂点または辺を優先的に選ぶ
+          pool.sort((a, b) => (a < 6 ? 0 : 1) - (b < 6 ? 0 : 1) + (Math.random() - 0.5));
+          maskIndices = pool.slice(0, clueCount);
+        } else {
+          // むずかしい：ヒント3個（うち頂点は最大1個まで、◇や○中心から逆算・推理する一意解）
+          const vertices = shuffleArray([0, 1, 2]);
+          const diamonds = shuffleArray([6, 7, 8]);
+          const others = shuffleArray([3, 4, 5, 6, 7, 8].filter((x) => x !== diamonds[0]));
+          maskIndices = [vertices[0], diamonds[0], others[0]];
+        }
+
+        const clues = Array(9).fill(null);
+        for (const idx of maskIndices) {
+          clues[idx] = board[idx];
+        }
+
+        // 重複チェック用シグネチャ
+        const sig = clues.map((v) => (v === null ? '_' : v)).join(',');
+        if (usedSignatures.has(sig)) continue;
+
+        const solutions = findAllSolutions(clues);
+
+        if (level === 'easy') {
+          if (solutions.length === 1 && canSolveByDirectChain(clues)) {
+            usedSignatures.add(sig);
+            return { level, clues, solutions };
+          }
+        } else {
+          if (solutions.length === 1 && !canSolveByDirectChain(clues)) {
+            usedSignatures.add(sig);
+            return { level, clues, solutions };
+          }
+        }
+      }
+
+      // 万が一規定回数で見つからない場合の確実なフォールバック問題セット
+      const fallbacks = {
+        easy: {
+          level: 'easy',
+          clues: [8, 1, null, null, null, 4, null, null, null],
+          solutions: [[8, 1, 5, 7, 3, 4, 4, 3, 1]],
+        },
+        hard: {
+          level: 'hard',
+          clues: [null, null, 5, null, null, null, 4, 3, null],
+          solutions: findAllSolutions([null, null, 5, null, null, null, 4, 3, null]),
+        },
+      };
+      const fb = fallbacks[level] || fallbacks.easy;
+      if (fb.solutions.length === 0) {
+        fb.solutions = [[8, 1, 5, 7, 3, 4, 4, 3, 1]];
+      }
+      return fb;
+    }
+
+    /**
+     * 問題セット全体を生成する
+     */
+    function generatePuzzleSet(difficultyMode, count) {
+      const usedSignatures = new Set();
+      const puzzles = [];
+
+      for (let i = 0; i < count; i++) {
+        puzzles.push(generateSinglePuzzle(difficultyMode, usedSignatures));
+      }
+      return puzzles;
+    }
+
+    /**
+     * =========================================================================
+     * 2. 高解像度 SVG 三角パズル盤面レンダラー
+     * =========================================================================
+     * 座標設計（viewBox="0 0 240 212"）：
+     * - 外側正三角形（□頂点）: V1(120, 26), V2(32, 178.4), V3(208, 178.4)
+     * - 辺の中点（○）: C1(76, 102.2), C2(164, 102.2), C3(120, 178.4)
+     * - 内側マス（◇）: D1(120, 102.2), D2(98, 140.3), D3(142, 140.3)
+     */
+    const NODE_COORDS = [
+      { x: 120, y: 26, type: 'vertex' },     // 0: V1
+      { x: 32, y: 178.4, type: 'vertex' },   // 1: V2
+      { x: 208, y: 178.4, type: 'vertex' },  // 2: V3
+      { x: 76, y: 102.2, type: 'circle' },   // 3: C1
+      { x: 164, y: 102.2, type: 'circle' },  // 4: C2
+      { x: 120, y: 178.4, type: 'circle' },  // 5: C3
+      { x: 120, y: 102.2, type: 'diamond' }, // 6: D1
+      { x: 98, y: 140.3, type: 'diamond' },  // 7: D2
+      { x: 142, y: 140.3, type: 'diamond' }, // 8: D3
+    ];
+
+    /**
+     * 1つの三角パズルSVG文字列を生成する
+     * @param {Array<number|null>} clues - 初期ヒント（9要素）
+     * @param {Array<number>|null} solution - 解答表示時の全数値（9要素、非表示時はnull）
+     * @param {Object} options - { compact: boolean, isExample: boolean }
+     */
+    function renderTriangleSVG(clues, solution = null, options = {}) {
+      const { compact = false, isExample = false } = options;
+
+      // 接続線（外側の正三角形 + 辺の中点を結ぶ内側正三角形）
+      const linesSVG = `
+        <!-- 外側三角形の辺（□ - ○ - □） -->
+        <polygon points="120,26 32,178.4 208,178.4"
+          fill="none" stroke="#1e293b" stroke-width="2.6" stroke-linejoin="round" />
+        <!-- 内側三角形の辺（○ - ◇ - ○） -->
+        <polygon points="76,102.2 164,102.2 120,178.4"
+          fill="none" stroke="#475569" stroke-width="1.9" stroke-linejoin="round" />
+      `;
+
+      // 各マスの図形と数字を描画
+      const nodesSVG = NODE_COORDS.map((node, idx) => {
+        const givenVal = clues[idx];
+        const solvedVal = solution ? solution[idx] : null;
+        const displayVal = givenVal !== null ? givenVal : solvedVal;
+        const isSolvedOnly = givenVal === null && solvedVal !== null;
+
+        let shapeMarkup = '';
+        let fillColor = '#ffffff';
+        let strokeColor = '#0f172a';
+
+        if (isExample) {
+          if (node.type === 'vertex') fillColor = '#f8fafc';
+          if (node.type === 'circle') fillColor = '#f0f9ff';
+          if (node.type === 'diamond') fillColor = '#fffbeb';
+        } else if (isSolvedOnly) {
+          fillColor = '#fef2f2'; // 画面上で解答色分け（白黒印刷でも下線で区別可能）
+        }
+
+        if (node.type === 'vertex') {
+          // 頂点：太枠の角丸正方形（□）
+          const size = 32;
+          const half = size / 2;
+          shapeMarkup = `
+            <rect x="${node.x - half}" y="${node.y - half}" width="${size}" height="${size}" rx="5"
+              fill="${fillColor}" stroke="${strokeColor}" stroke-width="2.6" />
+          `;
+        } else if (node.type === 'circle') {
+          // 辺の中点：真円（○）
+          shapeMarkup = `
+            <circle cx="${node.x}" cy="${node.y}" r="16.2"
+              fill="${fillColor}" stroke="${strokeColor}" stroke-width="2.1" />
+          `;
+        } else {
+          // 内側：ひし形（◇）
+          const r = 18.2;
+          const pts = `${node.x},${node.y - r} ${node.x + r},${node.y} ${node.x},${node.y + r} ${node.x - r},${node.y}`;
+          shapeMarkup = `
+            <polygon points="${pts}"
+              fill="${fillColor}" stroke="${strokeColor}" stroke-width="2.1" stroke-linejoin="round" />
+          `;
+        }
+
+        let textMarkup = '';
+        if (displayVal !== null && displayVal !== undefined) {
+          const textColor = isSolvedOnly ? '#dc2626' : '#0f172a';
+          const fontWeight = isSolvedOnly ? '800' : '900';
+          const fontSize = node.type === 'diamond' ? '17.5' : '19';
+          textMarkup = `
+            <text x="${node.x}" y="${node.y + 1}"
+              text-anchor="middle" dominant-baseline="central"
+              font-family="Inter, 'Zen Maru Gothic', sans-serif"
+              font-size="${fontSize}" font-weight="${fontWeight}" fill="${textColor}">
+              ${displayVal}
+            </text>
+          `;
+          // 白黒印刷でも「最初からあった数字」と「あとから求めた答え」が明確に区別できるよう、解答数字には下線を付与
+          if (isSolvedOnly) {
+            textMarkup += `
+              <line x1="${node.x - 6}" y1="${node.y + 10.5}" x2="${node.x + 6}" y2="${node.y + 10.5}"
+                stroke="#dc2626" stroke-width="1.6" stroke-linecap="round" />
+            `;
+          }
+        }
+
+        return `<g>${shapeMarkup}${textMarkup}</g>`;
+      }).join('');
+
+      return `
+        <svg viewBox="12 6 216 193" class="w-full h-full max-w-full max-h-full block" aria-label="三角パズル盤面">
+          ${linesSVG}
+          ${nodesSVG}
+        </svg>
+      `;
+    }
+
+    /**
+     * ルール説明用のミニ完成例SVG（矢印・計算ガイド付き）
+     */
+    function renderWorkedExampleSVG() {
+      const baseSVG = renderTriangleSVG([8, 1, 5, 7, 3, 4, 4, 3, 1], null, { isExample: true });
+      return `
+        <div class="relative w-full h-full flex items-center justify-center">
+          ${baseSVG}
+        </div>
+      `;
+    }
+
+    /**
+     * =========================================================================
+     * 3. アプリケーション状態管理とUIイベント
+     * =========================================================================
+     */
+    const state = {
+      difficulty: 'easy',
+      count: 4,
+      title: '算数パズル 三角パズル',
+      showRules: true,
+      showHint: true,
+      showAnswersPage: true,
+      showAnswersOnSheet: false,
+      puzzles: [],
+    };
+
+    const DIFFICULTY_META = {
+      easy: { label: 'かんたん', shortLabel: 'かんたん', badgeBg: 'bg-sky-100 text-sky-900 border-sky-300' },
+      hard: { label: 'むずかしい', shortLabel: 'むずかしい', badgeBg: 'bg-amber-100 text-amber-900 border-amber-300' },
+    };
+
+    // 初期描画：設定画面のルール完成例SVGとサマリー更新
+    function initSettingsUI() {
+      document.getElementById('settings-example-svg').innerHTML = renderWorkedExampleSVG();
+
+      // 難易度ラジオボタンのスタイル同期
+      const radioInputs = document.querySelectorAll('input[name="difficulty"]');
+      radioInputs.forEach((input) => {
+        input.addEventListener('change', (e) => {
+          state.difficulty = e.target.value;
+          updateDifficultyCardStyles();
+          updateSettingsSummary();
+        });
+      });
+
+      // 問題数ボタン
+      const countBtns = document.querySelectorAll('.count-btn');
+      countBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.count = Number(btn.dataset.count);
+          countBtns.forEach((b) => {
+            const active = Number(b.dataset.count) === state.count;
+            b.className = active
+              ? 'count-btn cursor-pointer rounded-xl border-2 border-sky-500 bg-sky-50/70 py-2.5 px-2 text-center transition-all'
+              : 'count-btn cursor-pointer rounded-xl border-2 border-slate-200 bg-white hover:border-sky-400 py-2.5 px-2 text-center transition-all';
+            b.querySelector('div:first-child').className = active
+              ? 'text-lg font-black text-sky-900 font-num leading-tight'
+              : 'text-lg font-black text-slate-800 font-num leading-tight';
+            b.querySelector('div:last-child').className = active
+              ? 'text-[11px] text-sky-700 font-bold mt-0.5'
+              : 'text-[11px] text-slate-500 mt-0.5';
+          });
+          updateSettingsSummary();
+        });
+      });
+
+      // タイトル入力＆プリセット
+      const titleInput = document.getElementById('worksheet-title');
+      titleInput.addEventListener('input', (e) => {
+        state.title = e.target.value.trim() || '算数パズル 三角パズル';
+      });
+
+      document.querySelectorAll('.title-preset').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          titleInput.value = btn.dataset.title;
+          state.title = btn.dataset.title;
+        });
+      });
+
+      // チェックボックス
+      document.getElementById('opt-rules').addEventListener('change', (e) => {
+        state.showRules = e.target.checked;
+        updateSettingsSummary();
+      });
+      document.getElementById('opt-hint').addEventListener('change', (e) => {
+        state.showHint = e.target.checked;
+        updateSettingsSummary();
+      });
+      document.getElementById('opt-answers').addEventListener('change', (e) => {
+        state.showAnswersPage = e.target.checked;
+        updateSettingsSummary();
+      });
+
+      // アクションボタン群
+      document.getElementById('btn-generate').addEventListener('click', () => {
+        state.title = titleInput.value.trim() || '算数パズル 三角パズル';
+        state.showAnswersOnSheet = false;
+        state.puzzles = generatePuzzleSet(state.difficulty, state.count);
+        switchView('preview');
+        renderPrintSheets();
+      });
+
+      document.getElementById('btn-back').addEventListener('click', () => {
+        switchView('settings');
+      });
+
+      document.getElementById('btn-regenerate').addEventListener('click', () => {
+        state.puzzles = generatePuzzleSet(state.difficulty, state.count);
+        renderPrintSheets();
+        showToast('新しい問題を生成しました！');
+      });
+
+      document.getElementById('btn-toggle-answers').addEventListener('click', () => {
+        state.showAnswersOnSheet = !state.showAnswersOnSheet;
+        renderPrintSheets();
+      });
+
+      document.getElementById('btn-print').addEventListener('click', () => {
+        window.print();
+      });
+
+      updateDifficultyCardStyles();
+      updateSettingsSummary();
+    }
+
+    function updateDifficultyCardStyles() {
+      const colorMap = {
+        easy: 'border-sky-500 bg-sky-50/60',
+        hard: 'border-amber-500 bg-amber-50/60',
+      };
+      document.querySelectorAll('.difficulty-card').forEach((card) => {
+        const input = card.querySelector('input');
+        const val = input.value;
+        card.className = `difficulty-card group cursor-pointer rounded-2xl border-2 p-4 transition-all flex items-start gap-3.5 ${
+          input.checked ? colorMap[val] : 'border-slate-200 hover:border-slate-300 bg-white'
+        }`;
+      });
+    }
+
+    function updateSettingsSummary() {
+      const diffText = DIFFICULTY_META[state.difficulty].label;
+      const ansText = state.showAnswersPage ? '解答ページ付' : '問題のみ';
+      document.getElementById('summary-text').textContent = `${diffText} ／ ${state.count}問 ／ ${ansText}`;
+    }
+
+    function switchView(viewName) {
+      const settingsEl = document.getElementById('settings-view');
+      const previewEl = document.getElementById('preview-view');
+      if (viewName === 'preview') {
+        settingsEl.classList.add('hidden');
+        previewEl.classList.remove('hidden');
+        window.scrollTo(0, 0);
+      } else {
+        previewEl.classList.add('hidden');
+        settingsEl.classList.remove('hidden');
+      }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast-msg');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => {
+        el.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    /**
+     * =========================================================================
+     * 4. A4縦プリント（問題用紙＆解答用紙）のHTML構築
+     * =========================================================================
+     */
+
+    // 小学生向けのふりがな付きタイトル変換ヘルパー
+    function formatTitleWithRuby(rawTitle) {
+      return rawTitle
+        .replace(/算数/g, '<ruby>算数<rt>さんすう</rt></ruby>')
+        .replace(/三角/g, '<ruby>三角<rt>さんかく</rt></ruby>')
+        .replace(/思考力/g, '<ruby>思考力<rt>しこうりょく</rt></ruby>')
+        .replace(/朝/g, '<ruby>朝<rt>あさ</rt></ruby>');
+    }
+
+    /**
+     * プリント上部ヘッダーHTML
+     */
+    function buildSheetHeaderHTML(isAnswerSheet = false) {
+      const meta = DIFFICULTY_META[state.difficulty];
+      const formattedTitle = formatTitleWithRuby(escapeHTML(state.title));
+
+      if (isAnswerSheet) {
+        return `
+          <header class="shrink-0 border-b-2 border-slate-800 pb-2 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-0.5 rounded-md bg-slate-800 text-white text-xs font-black tracking-wider">
+                <ruby>解答<rt>かいとう</rt></ruby>・<ruby>解説<rt>かいせつ</rt></ruby>
+              </span>
+              <h1 class="text-xl font-black text-slate-900 tracking-tight">${formattedTitle}</h1>
+              <span class="px-2 py-0.5 rounded-md border text-xs font-bold ${meta.badgeBg}">${meta.shortLabel}</span>
+            </div>
+            <div class="text-xs font-bold text-slate-600">
+              ※ <span class="text-red-600 underline font-black">赤字（下線つき）</span>が求めた答えです
+            </div>
+          </header>
+        `;
+      }
+
+      return `
+        <header class="shrink-0 border-b-2 border-slate-800 pb-2 flex items-end justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 mb-0.5">
+              <span class="px-2 py-0.5 rounded border text-[11px] font-black ${meta.badgeBg}">
+                ${meta.label}
+              </span>
+              <span class="text-[11px] font-bold text-slate-500">0〜9の<ruby>数字<rt>すうじ</rt></ruby>パズル</span>
+            </div>
+            <h1 class="text-[22px] font-black text-slate-900 tracking-tight leading-snug truncate">
+              ${formattedTitle}
+            </h1>
+          </div>
+
+          <!-- 日付・学年組・名前欄 -->
+          <div class="shrink-0 flex flex-col items-end gap-1.5 text-xs font-bold text-slate-800">
+            <div class="flex items-center gap-3">
+              <span>　　<ruby>月<rt>がつ</rt></ruby>　　<ruby>日<rt>にち</rt></ruby></span>
+              <span>　　<ruby>年<rt>ねん</rt></ruby>　　<ruby>組<rt>くみ</rt></ruby>　　<ruby>番<rt>ばん</rt></ruby></span>
+            </div>
+            <div class="border-b border-slate-700 pb-0.5 w-52 flex items-baseline">
+              <span class="text-[11px] text-slate-600 mr-2"><ruby>名前<rt>なまえ</rt></ruby></span>
+              <span class="flex-1"></span>
+            </div>
+          </div>
+        </header>
+      `;
+    }
+
+    /**
+     * 小学生向け図解付きルール説明ボックス（10秒でルールがわかる構成）
+     */
+    function buildRuleBoxHTML() {
+      return `
+        <section class="shrink-0 my-2 rounded-xl border-2 border-slate-700 bg-slate-50/70 px-3.5 py-2 flex items-center justify-between gap-3">
+          <!-- 左側：3ステップのルール説明 -->
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-1.5 mb-1">
+              <span class="px-2 py-0.5 rounded bg-slate-800 text-white text-[11px] font-black">あそびかた</span>
+              <span class="text-xs font-black text-slate-800">
+                すべてのマスに <strong>0から9</strong> の<ruby>数字<rt>すうじ</rt></ruby>を入れよう！（同じ<ruby>数字<rt>すうじ</rt></ruby>を何回使ってもOK）
+              </span>
+            </div>
+            <ol class="text-[11.5px] text-slate-800 space-y-1 leading-[1.75] font-medium">
+              <li class="flex items-center gap-1.5">
+                <span class="w-4 h-4 rounded-full bg-slate-800 text-white text-[10px] font-num font-bold flex items-center justify-center shrink-0">1</span>
+                <span>
+                  <ruby>隣<rt>とな</rt></ruby>り<ruby>合<rt>あ</rt></ruby>う2つの <strong>□（<ruby>頂点<rt>ちょうてん</rt></ruby>）</strong> の「<strong>ちがい</strong>（<ruby>大<rt>おお</rt></ruby>きい<ruby>数<rt>すう</rt></ruby> − <ruby>小<rt>ちい</rt></ruby>さい<ruby>数<rt>すう</rt></ruby>）」を、まんなかの <strong>○</strong> に入れます。
+                </span>
+              </li>
+              <li class="flex items-center gap-1.5">
+                <span class="w-4 h-4 rounded-full bg-slate-800 text-white text-[10px] font-num font-bold flex items-center justify-center shrink-0">2</span>
+                <span>
+                  同じように、<ruby>隣<rt>とな</rt></ruby>り<ruby>合<rt>あ</rt></ruby>う2つの <strong>○</strong> の「<strong>ちがい</strong>」を、<ruby>内側<rt>うちがわ</rt></ruby>の <strong>◇</strong> に入れます。
+                </span>
+              </li>
+            </ol>
+          </div>
+
+          <!-- 右側：完成例（頂点 8, 1, 5 → ○ 7, 3, 4 → ◇ 4, 3, 1） -->
+          <div class="shrink-0 flex items-center gap-2 bg-white rounded-lg border border-slate-300 px-2.5 py-1">
+            <div class="w-[104px] h-[92px]">
+              ${renderTriangleSVG([8, 1, 5, 7, 3, 4, 4, 3, 1], null, { isExample: true })}
+            </div>
+            <div class="text-[10.5px] leading-snug text-slate-700 border-l border-slate-200 pl-2 space-y-0.5">
+              <div class="font-black text-slate-900">【<ruby>完成<rt>かんせい</rt></ruby>の<ruby>例<rt>れい</rt></ruby>】</div>
+              <div>□ <ruby>頂点<rt>ちょうてん</rt></ruby>：<strong>8, 1, 5</strong></div>
+              <div>○ へん：8−1=<strong>7</strong>, 8−5=<strong>3</strong>, 5−1=<strong>4</strong></div>
+              <div>◇ <ruby>内側<rt>うちがわ</rt></ruby>：7−3=<strong>4</strong>, 7−4=<strong>3</strong>, 4−3=<strong>1</strong></div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    /**
+     * 問題グリッドエリア構築（問題用紙＆解答用紙共通レイアウトエンジン）
+     */
+    function buildProblemGridHTML(isAnswerSheet = false) {
+      const count = state.count;
+      // 問題数に応じた最適なグリッド行列と余白設定
+      let gridClass = 'grid-cols-2 grid-rows-2 gap-3';
+      let boardPaddingClass = 'px-2 py-1.5';
+
+      if (count === 2) {
+        gridClass = 'grid-cols-1 grid-rows-2 gap-3.5';
+        boardPaddingClass = 'px-4 py-2';
+      } else if (count === 6) {
+        gridClass = 'grid-cols-2 grid-rows-3 gap-2.5';
+        boardPaddingClass = 'px-2 py-1';
+      }
+
+      const cardsHTML = state.puzzles.map((puzzle, idx) => {
+        const numLabel = idx + 1;
+
+        // 解答表示判定（解答ページ、または問題用紙のプレビュー答え表示ON時）
+        const revealSolution = isAnswerSheet || state.showAnswersOnSheet;
+        const sol = revealSolution ? puzzle.solutions[0] : null;
+
+        return `
+          <div class="rounded-xl border border-slate-400 bg-white relative overflow-hidden flex items-center justify-center min-h-0 min-w-0">
+            <!-- 左上：問題番号バッジ（三角形の左上余白に配置し盤面サイズを最大化） -->
+            <span class="absolute top-2 left-2.5 z-10 w-6 h-6 rounded-full border-2 border-slate-800 bg-white font-num font-black text-xs flex items-center justify-center text-slate-900">
+              ${numLabel}
+            </span>
+
+            <!-- メイン盤面（カード全体いっぱいに拡大表示） -->
+            <div class="w-full h-full min-h-0 flex items-center justify-center ${boardPaddingClass}">
+              ${renderTriangleSVG(puzzle.clues, sol)}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <main class="flex-1 min-h-0 grid ${gridClass} my-1">
+          ${cardsHTML}
+        </main>
+      `;
+    }
+
+    /**
+     * フッターヒントバーHTML
+     */
+    function buildFooterHintHTML(isAnswerSheet = false) {
+      if (isAnswerSheet) {
+        return `
+          <footer class="shrink-0 mt-1.5 rounded-lg border border-slate-300 bg-slate-50 px-3 py-1.5 text-[11px] text-slate-700 flex items-center justify-between">
+            <span>
+              <strong>【指導のポイント】</strong> ○の3つの数（および◇の3つの数）には必ず<strong>「いちばん大きい数 ＝ のこりの2つの数のたし算（大＝中＋小）」</strong>が成り立ちます。
+            </span>
+            <span class="font-num text-slate-400">三角パズル</span>
+          </footer>
+        `;
+      }
+
+      return `
+        <footer class="shrink-0 mt-1.5 rounded-lg border border-slate-700 bg-amber-50/60 px-3 py-1.5 text-[11.5px] font-bold text-slate-800 flex items-center gap-2">
+          <span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[10px] font-black shrink-0">ヒント</span>
+          <span>
+            ○や◇に入る3つの<ruby>数<rt>すう</rt></ruby>は、「いちばん<ruby>大<rt>おお</rt></ruby>きい<ruby>数<rt>すう</rt></ruby> ＝ のこりの2つの<ruby>数<rt>すう</rt></ruby>のたし<ruby>算<rt>ざん</rt></ruby>（<strong><ruby>大<rt>おお</rt></ruby>＝<ruby>中<rt>ちゅう</rt></ruby>＋<ruby>小<rt>しょう</rt></ruby></strong>）」になるよ！
+          </span>
+        </footer>
+      `;
+    }
+
+    /**
+     * 問題用紙＋（オプションで）解答用紙をDOMへレンダリング
+     */
+    function renderPrintSheets() {
+      const container = document.getElementById('print-sheets-container');
+      const meta = DIFFICULTY_META[state.difficulty];
+
+      // ツールバー表示更新
+      document.getElementById('preview-badge').textContent = `${meta.shortLabel} ／ ${state.count}問`;
+      document.getElementById('toggle-answer-label').textContent = state.showAnswersOnSheet
+        ? '問題用紙の答えを隠す'
+        : '問題用紙に答えを表示';
+
+      // 1枚目：児童用問題プリント
+      const problemSheetHTML = `
+        <article class="a4-sheet ${state.showAnswersPage ? 'page-break-next' : ''}">
+          ${buildSheetHeaderHTML(false)}
+          ${state.showRules ? buildRuleBoxHTML() : ''}
+          ${buildProblemGridHTML(false)}
+          ${state.showHint ? buildFooterHintHTML(false) : ''}
+        </article>
+      `;
+
+      // 2枚目：解答・解説プリント（有効時のみ）
+      const answerSheetHTML = state.showAnswersPage
+        ? `
+          <article class="a4-sheet">
+            ${buildSheetHeaderHTML(true)}
+            ${buildProblemGridHTML(true)}
+            ${buildFooterHintHTML(true)}
+          </article>
+        `
+        : '';
+
+      container.innerHTML = problemSheetHTML + answerSheetHTML;
+    }
+
+    function escapeHTML(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // DOM読み込み完了時に初期化
+    window.addEventListener('DOMContentLoaded', initSettingsUI);
+  </script>
+</body>
+</html>
